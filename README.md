@@ -16,5 +16,5 @@ A web-based Student Consultation Booking System that allows students to book con
 3. Open `http://localhost/phpmyadmin`, click Import, and choose `database/scbs.sql`.
 4. Open `http://localhost/STIWK2014_404/` in your browser.
 
-## password for test acc
+## Password for test acc
 Passwords: all students = student123, all lecturers = lecturer123
