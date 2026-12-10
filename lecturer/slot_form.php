@@ -88,18 +88,18 @@ require '../includes/header.php';
         </div>
         <div class="field">
             <label for="consult_type">Type</label>
-            <select id="consult_type" name="consult_type">
+            <select id="consult_type" name="consult_type" onchange="toggleTypeFields()">
                 <option value="Face-to-face" <?= $slot['consult_type'] === 'Face-to-face' ? 'selected' : '' ?>>Face-to-face</option>
                 <option value="Online" <?= $slot['consult_type'] === 'Online' ? 'selected' : '' ?>>Online</option>
             </select>
         </div>
         <div class="field">
             <label for="location">Location (if Face-to-face)</label>
-            <input type="text" id="location" name="location" value="<?= htmlspecialchars($slot['location'] ?? '') ?>">
+            <input type="text" id="location" name="location" placeholder="e.g. SOC, Room 2.15" value="<?= htmlspecialchars($slot['location'] ?? '') ?>">
         </div>
         <div class="field">
             <label for="meeting_link">Meeting link (if Online)</label>
-            <input type="url" id="meeting_link" name="meeting_link" value="<?= htmlspecialchars($slot['meeting_link'] ?? '') ?>">
+            <input type="url" id="meeting_link" name="meeting_link" placeholder="e.g. https://meet.google.com/abc-defg-hij" value="<?= htmlspecialchars($slot['meeting_link'] ?? '') ?>">
         </div>
         <div>
             <button class="btn" type="submit">Save Changes</button>
@@ -107,5 +107,26 @@ require '../includes/header.php';
         </div>
     </form>
 </div>
+
+<script>
+// Automatically enable/disable Location vs Meeting Link based on selected Type
+function toggleTypeFields() {
+    const type = document.getElementById('consult_type').value;
+    const locInput = document.getElementById('location');
+    const linkInput = document.getElementById('meeting_link');
+
+    if (type === 'Face-to-face') {
+        locInput.disabled = false;
+        linkInput.disabled = true;
+        linkInput.value = '';
+    } else {
+        locInput.disabled = true;
+        locInput.value = '';
+        linkInput.disabled = false;
+    }
+}
+// Run on page load so the initial loaded slot state is applied immediately
+toggleTypeFields();
+</script>
 
 <?php require '../includes/footer.php'; ?>

@@ -2,6 +2,9 @@
 require '../includes/auth.php';
 require_login('lecturer');
 require '../includes/db.php';
+require '../includes/auto_cancel.php';
+
+run_auto_cancel($pdo);
 
 $id = $_SESSION['user_id'];
 
