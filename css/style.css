@@ -140,6 +140,41 @@ th { font-size: 12px; color: #4A5568; }
     background: #FEE2E2;
     color: #991B1B;}
 
+/* -------------- Lecturer Slots Page ------------------- */
+select {
+    height: 40px;
+    border: 1px solid #8892A8;
+    border-radius: 8px;
+    padding: 0 10px;
+    font: 14px Inter, Arial, sans-serif;
+    background: #fff;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+select:focus-visible {
+    outline: 3px solid #93A9F5;
+    outline-offset: 2px;
+}
+
+.slot-form-top {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.slot-form-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.slot-form-bottom .btn {
+    white-space: nowrap;
+}
+
 /* Responsive layout */
 @media (max-width: 700px) {
     .search-form {
