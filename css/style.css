@@ -61,3 +61,93 @@ th { font-size: 12px; color: #4A5568; }
 .btn-sm.btn-outline { line-height: 29px; }
 .btn-green { background: #166534; }
 .btn-red { background: #B91C1C; }
+
+/* -------------- Student Slots Page ------------------- */
+.search-card {
+    padding: 16px;
+    margin-bottom: 20px;}
+
+.search-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: end;
+    gap: 10px;}
+
+.search-form .btn {
+    min-width: 90px;}
+
+.slots-card {
+    padding: 16px;}
+
+.slots-card table {
+    width: 100%;}
+
+.slots-card th,
+.slots-card td {
+    padding: 12px 8px;}
+
+.slots-card td {
+    vertical-align: middle;}
+
+.slots-card .btn {
+    white-space: nowrap;}
+
+.btn:disabled {
+    background: #9CA3AF;
+    cursor: not-allowed;
+    opacity: 0.7;}
+
+/* Booking topic input */
+
+.booking-dialog {
+    text-align: left;}
+
+.booking-dialog h3 {
+    margin: 0;
+    font-size: 18px;}
+
+.booking-dialog textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #8892A8;
+    border-radius: 8px;
+    padding: 10px;
+    font: 14px Inter, Arial, sans-serif;
+    resize: vertical;}
+
+.booking-dialog textarea:focus-visible {
+    outline: 3px solid #93A9F5;
+    outline-offset: 2px;}
+
+.booking-dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;}
+
+/* Success and error messages */
+
+.alert {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 13px;}
+
+.alert.success {
+    background: #DCFCE7;
+    color: #166534;}
+
+.alert.error {
+    background: #FEE2E2;
+    color: #991B1B;}
+
+/* Responsive layout */
+@media (max-width: 700px) {
+    .search-form {
+        grid-template-columns: 1fr;}
+
+    .search-form .btn {
+        width: 100%;}
+
+    .main {
+        padding: 16px;}
+}
