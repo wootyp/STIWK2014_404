@@ -1,4 +1,7 @@
 <?php
+// Malaysia time, so deadline rules (e.g. 2 hours before a consultation) are calculated correctly.
+date_default_timezone_set('Asia/Kuala_Lumpur');
+
 // Database connection (PDO). Every page that needs the database includes this file.
 // Default XAMPP settings: user "root", empty password.
 $host = 'localhost';
