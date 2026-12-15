@@ -1,3 +1,4 @@
+
 <?php
 // Student: view own consultation requests with status, location or meeting link (SCBS_05_01, SCBS_05_02)
 require '../includes/auth.php';
@@ -11,10 +12,12 @@ $stmt = $pdo->prepare("SELECT b.id, b.topic, b.status, s.slot_date, s.start_time
                        JOIN consultation_slots s ON b.slot_id = s.id
                        JOIN users u ON s.lecturer_id = u.id
                        WHERE b.student_id = ?
-                       ORDER BY s.slot_date, s.start_time");
+                       ORDER BY s.slot_date DESC, s.start_time DESC
+");
 $stmt->execute([$_SESSION['user_id']]);
 $bookings = $stmt->fetchAll();
 
+// Retrieve cancellation success/error message
 $popup = '';
 if (!empty($_SESSION['popup'])) {          // message left by cancel.php
     $popup = $_SESSION['popup'];
@@ -25,61 +28,128 @@ $pageTitle  = 'My Consultation Requests';
 $activePage = 'my_consultations';
 require '../includes/header.php';
 ?>
+
 <div class="card">
-  <?php if (!$bookings): ?>
-    <p>You have not requested any consultation yet. Go to Available Slots to book one.</p>
-  <?php else: ?>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Lecturer</th>
-          <th scope="col">Date &amp; Time</th>
-          <th scope="col">Topic</th>
-          <th scope="col">Status</th>
-          <th scope="col">Location / Link</th>
-          <th scope="col">Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        <?php foreach ($bookings as $b): ?>
-        <tr>
-          <td><?= htmlspecialchars($b['lecturer_name']) ?></td>
-          <td><?= date('d M Y', strtotime($b['slot_date'])) ?>, <?= substr($b['start_time'], 0, 5) ?></td>
-          <td><?= htmlspecialchars($b['topic']) ?></td>
-          <td><span class="badge badge-<?= strtolower($b['status']) ?>"><?= $b['status'] ?></span></td>
-          <td>
-            <?php
-            // Location or meeting link is only shown once the request is Approved
-            if ($b['status'] !== 'Approved') {
-                echo '&ndash;';
-            } elseif ($b['consult_type'] === 'Online') {
-                if (preg_match('~^https?://~i', (string)$b['meeting_link'])) {
-                    echo '<a href="' . htmlspecialchars($b['meeting_link']) . '" target="_blank" rel="noopener">Join meeting</a>';
-                } else {
-                    echo 'Online (link not provided yet)';
-                }
-            } else {
-                echo htmlspecialchars($b['location'] ?: '-');
-            }
-            ?>
-          </td>
-          <td>
-            <?php if (in_array($b['status'], ['Pending', 'Approved'], true)): ?>
-            <form method="post" action="cancel.php" style="display:inline"
-                  onsubmit="return confirm('Cancel this consultation?');">
-              <input type="hidden" name="booking_id" value="<?= $b['id'] ?>">
-              <button class="btn btn-sm btn-red" type="submit">Cancel</button>
-            </form>
-            <?php else: ?>
-              &ndash;
-            <?php endif; ?>
-          </td>
-        </tr>
-        <?php endforeach; ?>
-      </tbody>
-    </table>
-  </div>
-  <?php endif; ?>
+    <?php if (!$bookings): ?>
+        <p>You have no active consultation requests. Go to Available Slots to book one.</p>
+    <?php else: ?>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Lecturer</th>
+                    <th scope="col">Date &amp; Time</th>
+                    <th scope="col">Topic</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Location / Link</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($bookings as $b): ?>
+                <tr>
+                    <td><?= htmlspecialchars($b['lecturer_name']) ?></td>
+                    <td>
+                        <?= date('d M Y', strtotime($b['slot_date'])) ?>,
+                        <?= substr($b['start_time'], 0, 5) ?>
+                    </td>
+                    <td><?= htmlspecialchars($b['topic']) ?></td>
+                    <td>
+                        <span class="badge badge-<?= strtolower($b['status']) ?>">
+                            <?= htmlspecialchars($b['status']) ?>
+                        </span>
+                    </td>
+                    <td>
+                        <?php
+                        // Location or meeting link is only shown once approved
+                        if ($b['status'] !== 'Approved') {
+                            echo '&ndash;';
+                        } elseif ($b['consult_type'] === 'Online') {
+                            if (preg_match('~^https?://~i', (string)$b['meeting_link'])) {
+                                echo '<a href="' .
+                                    htmlspecialchars($b['meeting_link']) .
+                                    '" target="_blank" rel="noopener">Join meeting</a>';
+                            } else {
+                                echo 'Online (link not provided yet)';
+                            }
+                        } else {
+                            echo htmlspecialchars($b['location'] ?: '-');
+                        }
+                        ?>
+                    </td>
+                    <td>
+                        <?php if (in_array($b['status'], ['Pending', 'Approved'], true)): ?>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-red cancel-btn"
+                                data-booking-id="<?= (int)$b['id'] ?>">
+                                Cancel
+                            </button>
+                        <?php else: ?>
+                            &ndash;
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <?php endif; ?>
 </div>
+
+<!-- Cancellation Confirmation Popup -->
+<div id="cancelPopup" class="popup-overlay" style="display:none;">
+    <div class="popup-card">
+        <h3>Cancel Consultation?</h3>
+        <p>
+            Are you sure you want to cancel this consultation request?
+            This action cannot be undone.
+        </p>
+        <form method="post" action="cancel.php">
+            <input type="hidden" name="booking_id" id="cancelBookingId">
+            <div class="popup-actions">
+                <button type="button" class="btn" id="closeCancelBtn">
+                    Go Back
+                </button>
+                <button type="submit" class="btn btn-red">
+                    Yes, Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const cancelPopup = document.getElementById('cancelPopup');
+    const bookingInput = document.getElementById('cancelBookingId');
+    const closeBtn = document.getElementById('closeCancelBtn');
+
+    // Open confirmation popup
+    document.querySelectorAll('.cancel-btn').forEach(function(button) {
+        button.addEventListener('click', function() {
+
+            const bookingId = this.dataset.bookingId;
+
+            bookingInput.value = bookingId;
+            cancelPopup.style.display = 'flex';
+
+        });
+    });
+
+    // Close popup using Go Back
+    closeBtn.addEventListener('click', function() {
+        cancelPopup.style.display = 'none';
+    });
+
+    // Close popup when clicking outside the card
+    cancelPopup.addEventListener('click', function(event) {
+        if (event.target === cancelPopup) {
+            cancelPopup.style.display = 'none';
+        }
+    });
+});
+</script>
+
 <?php require '../includes/footer.php'; ?>
