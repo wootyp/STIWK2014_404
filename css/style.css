@@ -186,3 +186,48 @@ select:focus-visible {
     .main {
         padding: 16px;}
 }
+
+
+/* Success / Error Notification Popup */
+#messagePopup.popup-overlay,
+#cancelPopup.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.popup-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 400px;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.popup-card h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+.popup-card p {
+    color: #555;
+    margin-bottom: 22px;
+}
+
+.popup-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
