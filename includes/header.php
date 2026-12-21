@@ -10,16 +10,25 @@ $stmt = $pdo->prepare('SELECT name FROM users WHERE id = ?');
 $stmt->execute([$_SESSION['user_id']]);
 $_SESSION['name'] = $stmt->fetchColumn();
 
+// Sidebar icons (24x24, drawn with the stroke colour set in style.css)
+$icons = [
+    'calendar'      => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    'calendar-plus' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>',
+    'list'          => '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+    'inbox'         => '<path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1 3h6l1-3h5"/>',
+    'clock'         => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+];
+
 if ($role === 'student') {
     $nav = [
-        'slots'            => ['Available Slots',  'slots.php'],
-        'my_consultations' => ['My Consultations', 'my_consultations.php'],
+        'slots'            => ['Available Slots',  'slots.php',            'calendar'],
+        'my_consultations' => ['My Consultations', 'my_consultations.php', 'list'],
     ];
 } else {
     $nav = [
-        'slots'    => ['Create Slots', 'slots.php'],
-        'requests' => ['Requests',     'requests.php'],
-        'upcoming' => ['Upcoming',     'upcoming.php'],
+        'slots'    => ['Create Slots', 'slots.php',    'calendar-plus'],
+        'requests' => ['Requests',     'requests.php', 'inbox'],
+        'upcoming' => ['Upcoming',     'upcoming.php', 'clock'],
     ];
 }
 ?>
@@ -37,9 +46,12 @@ if ($role === 'student') {
     <a class="brand" href="dashboard.php">Student Consultation Booking System</a>
     <div class="role"><?= htmlspecialchars($_SESSION['name']) ?></div>
     <nav>
-      <?php foreach ($nav as $key => [$label, $link]): ?>
+      <?php foreach ($nav as $key => [$label, $link, $icon]): ?>
         <a href="<?= $link ?>" class="<?= $activePage === $key ? 'active' : '' ?>"
-           <?= $activePage === $key ? 'aria-current="page"' : '' ?>><?= $label ?></a>
+           <?= $activePage === $key ? 'aria-current="page"' : '' ?>>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><?= $icons[$icon] ?></svg>
+          <span><?= htmlspecialchars($label) ?></span>
+        </a>
       <?php endforeach; ?>
     </nav>
     <a class="logout" href="../logout.php">Logout</a>
