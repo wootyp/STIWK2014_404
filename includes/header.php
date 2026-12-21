@@ -2,9 +2,13 @@
 // Shared page layout (sidebar). Used by every page inside student/ and lecturer/.
 // Before including this file, a page must:
 //   1. call require_login('student') or require_login('lecturer')
-//   2. set $pageTitle  (heading shown at the top, e.g. 'Available Slots')
-//   3. set $activePage (which sidebar link is highlighted, e.g. 'slots')
+//   2. require db.php
+//   3. set $pageTitle  (heading shown at the top, e.g. 'Available Slots')
+//   4. set $activePage (which sidebar link is highlighted, e.g. 'slots')
 $role = $_SESSION['role'];
+$stmt = $pdo->prepare('SELECT name FROM users WHERE id = ?');
+$stmt->execute([$_SESSION['user_id']]);
+$_SESSION['name'] = $stmt->fetchColumn();
 
 if ($role === 'student') {
     $nav = [
@@ -31,7 +35,7 @@ if ($role === 'student') {
 <div class="layout">
   <aside class="sidebar">
     <a class="brand" href="dashboard.php">Student Consultation Booking System</a>
-    <div class="role"><?= ucfirst($role) ?></div>
+    <div class="role"><?= htmlspecialchars($_SESSION['name']) ?></div>
     <nav>
       <?php foreach ($nav as $key => [$label, $link]): ?>
         <a href="<?= $link ?>" class="<?= $activePage === $key ? 'active' : '' ?>"
