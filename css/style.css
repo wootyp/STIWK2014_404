@@ -12,6 +12,8 @@
     --muted:      #4B5B53;   /* secondary text */
     --green:      #14352B;   /* primary: sidebar, buttons, table heads */
     --green-mid:  #1F4A3C;   /* hover on dark green, decorative shapes */
+    --green-key:  #2B5F4E;   /* sidebar nav keys */
+    --green-deep: #081C14;   /* bottom edge of keys */
     --yellow:     #F2B705;   /* accent: active nav, highlights */
     --paper:      #F5F7F4;   /* page background */
     --field:      #EAF0EB;   /* main content background */
@@ -72,12 +74,25 @@ input:focus { border-color: var(--green); }
 .sidebar { width: 240px; flex-shrink: 0; box-sizing: border-box; padding: 24px 14px; display: flex; flex-direction: column; background: var(--green); color: var(--white); }
 .sidebar .brand { color: var(--white); text-decoration: none; font-family: var(--font-head); font-weight: 800; font-size: 18px; line-height: 1.2; letter-spacing: -0.01em; padding: 0 12px; }
 .sidebar .role { align-self: flex-start; margin: 10px 12px 26px; padding: 2px 12px; border-radius: 999px; background: var(--yellow); color: var(--ink); font-size: 12px; font-weight: 700; }
-.sidebar nav { display: flex; flex-direction: column; gap: 4px; }
-.sidebar nav a, .sidebar .logout { color: var(--white); text-decoration: none; padding: 10px 12px; border-radius: var(--r-control); font-size: 14px; font-weight: 500; }
-.sidebar nav a:hover, .sidebar .logout:hover { background: var(--green-mid); }
-.sidebar nav a.active { background: var(--yellow); color: var(--ink); font-weight: 700; }
-.sidebar a:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
-.sidebar .logout { margin-top: auto; border: 1.5px solid var(--white); text-align: center; }
+/* Nav links are chunky keys in a lighter green, with a yellow icon and a thick bottom edge.
+   They turn yellow and lift on hover, and press down when clicked. The current page is
+   already pressed down (flat, no edge) and yellow, so it reads as "you are here". */
+.sidebar nav { display: flex; flex-direction: column; gap: 14px; }
+.sidebar nav a { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 50px; padding: 0 16px;
+                 background: var(--green-key); color: var(--white); border-radius: var(--r-control);
+                 box-shadow: 0 4px 0 var(--green-deep); text-decoration: none; font-size: 14px; font-weight: 700;
+                 transition: transform .08s, box-shadow .08s, background-color .12s, color .12s; }
+.sidebar nav a svg { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: var(--yellow); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .12s; }
+.sidebar nav a:hover { background: var(--yellow); color: var(--ink); transform: translateY(-2px); box-shadow: 0 6px 0 var(--green-deep); }
+.sidebar nav a:hover svg, .sidebar nav a.active svg { stroke: var(--ink); }
+.sidebar nav a:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--green-deep); }
+.sidebar nav a.active, .sidebar nav a.active:hover { background: var(--yellow); color: var(--ink); transform: translateY(4px); box-shadow: none; cursor: default; }
+.sidebar a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+/* Logout stays outlined and without a chevron, so it reads as a different kind of action */
+.sidebar .logout { margin-top: auto; padding: 11px 14px; border: 1.5px solid var(--white); border-radius: var(--r-control);
+                   color: var(--white); text-decoration: none; text-align: center; font-size: 14px; font-weight: 600;
+                   transition: background-color .12s, color .12s; }
 .sidebar .logout:hover { background: var(--white); color: var(--green); }
 .main { flex: 1; min-width: 0; box-sizing: border-box; padding: 32px; background: var(--field); }
 .page-title { font-family: var(--font-head); font-size: 28px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.15; margin: 0 0 24px; }
@@ -235,6 +250,7 @@ select:focus-visible {
     .sidebar { width: auto; padding: 16px 14px; }
     .sidebar .role { margin-bottom: 14px; }
     .sidebar nav { flex-direction: row; flex-wrap: wrap; }
+    .sidebar nav a { flex: 1 1 150px; }
     .sidebar .logout { margin-top: 12px; }
 }
 
