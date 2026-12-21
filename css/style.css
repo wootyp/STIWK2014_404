@@ -1,66 +1,126 @@
-/* Colours follow the SCBS UI design */
-body { margin: 0; font-family: Inter, Arial, sans-serif; color: #1B2433; background: #F4F6FA; }
-h1 { margin: 0 0 8px; font-size: 22px; }
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap");
 
-.card { background: #fff; border: 1px solid #D5DBE8; border-radius: 12px; padding: 32px; box-sizing: border-box; }
+/* =====================================================================
+   SCBS – Student Consultation Booking System
+   Flat, solid-colour design. No gradients, gloss, glass or blur.
+   Change the palette in one place: the :root tokens below.
+   ===================================================================== */
+
+:root {
+    /* Colour */
+    --ink:        #12201B;   /* text, borders */
+    --muted:      #4B5B53;   /* secondary text */
+    --green:      #14352B;   /* primary: sidebar, buttons, table heads */
+    --green-mid:  #1F4A3C;   /* hover on dark green, decorative shapes */
+    --green-key:  #2B5F4E;   /* sidebar nav keys */
+    --green-deep: #081C14;   /* bottom edge of keys */
+    --yellow:     #F2B705;   /* accent: active nav, highlights */
+    --paper:      #F5F7F4;   /* page background */
+    --field:      #EAF0EB;   /* main content background */
+    --line:       #D3DDD6;   /* light dividers */
+    --white:      #FFFFFF;
+
+    /* Status */
+    --ok:         #1E7B4F;
+    --danger:     #B3261E;
+
+    /* Type */
+    --font-head:  "Bricolage Grotesque", "Public Sans", system-ui, Arial, sans-serif;
+    --font-body:  "Public Sans", system-ui, Arial, sans-serif;
+
+    /* Shape */
+    --r-control:  4px;
+    --r-card:     6px;
+    --r-dialog:   8px;
+}
+
+body { margin: 0; font-family: var(--font-body); font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--paper); }
+h1, h2, h3 { font-family: var(--font-head); letter-spacing: -0.01em; }
+h1 { margin: 0 0 8px; font-size: 26px; font-weight: 800; line-height: 1.15; }
+
+.card { background: var(--white); border: 1.5px solid var(--ink); border-radius: var(--r-card); padding: 32px; box-sizing: border-box; }
 .stack { display: flex; flex-direction: column; gap: 16px; }
-.field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; }
-input { height: 40px; border: 1px solid #8892A8; border-radius: 8px; padding: 0 10px;
-        font: 14px Inter, Arial, sans-serif; box-sizing: border-box; width: 100%; }
-input:focus-visible, .btn:focus-visible { outline: 3px solid #93A9F5; outline-offset: 2px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+input { height: 42px; border: 1.5px solid var(--ink); border-radius: var(--r-control); padding: 0 12px;
+        font: 14px var(--font-body); color: var(--ink); background: var(--white); box-sizing: border-box; width: 100%; }
+input:focus-visible, .btn:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+input:focus { border-color: var(--green); }
 
-.btn { display: inline-block; height: 40px; min-width: 44px; padding: 0 18px; border: 0; border-radius: 8px;
-       background: #1F3A8A; color: #fff; font: 600 14px/40px Inter, Arial, sans-serif; cursor: pointer; text-decoration: none; text-align: center; }
-.btn-outline { background: #fff; color: #1F3A8A; border: 1.5px solid #1F3A8A; line-height: 37px; }
+.btn { display: inline-block; height: 42px; min-width: 44px; padding: 0 20px; border: 2px solid var(--green); border-radius: var(--r-control);
+       background: var(--green); color: var(--white); font: 700 14px/38px var(--font-body); cursor: pointer; text-decoration: none; text-align: center;
+       transition: background-color .12s, color .12s; box-sizing: border-box; }
+.btn:hover { background: var(--yellow); border-color: var(--green); color: var(--ink); }
+.btn-outline { background: var(--white); color: var(--green); }
+.btn-outline:hover { background: var(--field); color: var(--green); }
 
 /* Login page */
-.login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #1F3A8A; }
-.login-card { width: 380px; max-width: 92vw; }
+.login-page { position: relative; overflow: hidden; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--green); }
+.login-page::before { content: ""; position: absolute; width: 520px; height: 520px; border-radius: 50%; background: var(--yellow); left: -190px; bottom: -230px; }
+.login-page::after { content: ""; position: absolute; width: 240px; height: 240px; background: var(--green-mid); right: -70px; top: 50px; transform: rotate(45deg); }
+.login-card { position: relative; z-index: 1; width: 380px; max-width: 92vw; border-width: 2px; box-shadow: 8px 8px 0 var(--yellow); }
 
 /* Error dialog */
-.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
-.dialog { background: #fff; border-radius: 12px; padding: 28px; width: 320px; max-width: 90vw; display: flex; flex-direction: column; gap: 16px; text-align: center; align-items: stretch; }
-.dialog .icon { margin: 0 auto; width: 44px; height: 44px; border-radius: 50%; background: #FEE2E2; color: #B91C1C; font-weight: 700; font-size: 22px; line-height: 44px; }
+.overlay { position: fixed; inset: 0; background: rgba(18, 32, 27, .7); display: flex; align-items: center; justify-content: center; }
+.dialog { background: var(--white); border: 2px solid var(--ink); border-radius: var(--r-dialog); box-shadow: 6px 6px 0 var(--ink);
+          padding: 28px; width: 320px; max-width: 90vw; display: flex; flex-direction: column; gap: 16px; text-align: center; align-items: stretch; }
+.dialog .icon { margin: 0 auto; width: 44px; height: 44px; box-sizing: border-box; border: 2px solid #8A1C14; border-radius: 50%; background: #F9D3CE; color: #8A1C14; font-weight: 700; font-size: 22px; line-height: 40px; }
 
 /* Show password checkbox */
 .show-pw { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; margin-top: -6px; }
-.show-pw input { width: 16px; height: 16px; margin: 0; }
+.show-pw input { width: 16px; height: 16px; margin: 0; accent-color: var(--green); }
 
 /* ---------- App layout (includes/header.php + footer.php) ---------- */
 .layout { display: flex; min-height: 100vh; }
-.sidebar { width: 230px; flex-shrink: 0; box-sizing: border-box; padding: 20px 14px; display: flex; flex-direction: column; background: #1F3A8A; color: #fff; }
-.sidebar .brand { color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; line-height: 1.3; }
-.sidebar .role { font-size: 12px; margin: 4px 0 20px; opacity: .85; }
-.sidebar nav { display: flex; flex-direction: column; gap: 6px; }
-.sidebar nav a, .sidebar .logout { color: #fff; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
-.sidebar nav a:hover, .sidebar .logout:hover { background: rgba(255,255,255,.14); }
-.sidebar nav a.active { background: #fff; color: #1F3A8A; font-weight: 600; }
-.sidebar a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.sidebar .logout { margin-top: auto; }
-.main { flex: 1; min-width: 0; box-sizing: border-box; padding: 28px; background: #EFF3F8; }
-.page-title { font-size: 20px; margin: 0 0 20px; }
+.sidebar { width: 240px; flex-shrink: 0; box-sizing: border-box; padding: 24px 14px; display: flex; flex-direction: column; background: var(--green); color: var(--white); }
+.sidebar .brand { color: var(--white); text-decoration: none; font-family: var(--font-head); font-weight: 800; font-size: 18px; line-height: 1.2; letter-spacing: -0.01em; padding: 0 12px; }
+.sidebar .role { align-self: flex-start; margin: 10px 12px 26px; padding: 2px 12px; border-radius: 999px; background: var(--yellow); color: var(--ink); font-size: 12px; font-weight: 700; }
+/* Nav links are chunky keys in a lighter green, with a yellow icon and a thick bottom edge.
+   They turn yellow and lift on hover, and press down when clicked. The current page is
+   already pressed down (flat, no edge) and yellow, so it reads as "you are here". */
+.sidebar nav { display: flex; flex-direction: column; gap: 14px; }
+.sidebar nav a { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 50px; padding: 0 16px;
+                 background: var(--green-key); color: var(--white); border-radius: var(--r-control);
+                 box-shadow: 0 4px 0 var(--green-deep); text-decoration: none; font-size: 14px; font-weight: 700;
+                 transition: transform .08s, box-shadow .08s, background-color .12s, color .12s; }
+.sidebar nav a svg { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: var(--yellow); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .12s; }
+.sidebar nav a:hover { background: var(--yellow); color: var(--ink); transform: translateY(-2px); box-shadow: 0 6px 0 var(--green-deep); }
+.sidebar nav a:hover svg, .sidebar nav a.active svg { stroke: var(--ink); }
+.sidebar nav a:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--green-deep); }
+.sidebar nav a.active, .sidebar nav a.active:hover { background: var(--yellow); color: var(--ink); transform: translateY(4px); box-shadow: none; cursor: default; }
+.sidebar a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+/* Logout stays outlined and without a chevron, so it reads as a different kind of action */
+.sidebar .logout { margin-top: auto; padding: 11px 14px; border: 1.5px solid var(--white); border-radius: var(--r-control);
+                   color: var(--white); text-decoration: none; text-align: center; font-size: 14px; font-weight: 600;
+                   transition: background-color .12s, color .12s; }
+.sidebar .logout:hover { background: var(--white); color: var(--green); }
+.main { flex: 1; min-width: 0; box-sizing: border-box; padding: 32px; background: var(--field); }
+.page-title { font-family: var(--font-head); font-size: 28px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.15; margin: 0 0 24px; }
 
 /* ---------- Shared components ---------- */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 20px 0; }
-.stat { padding: 20px; font-size: 13px; }
-.stat .num { display: block; font-size: 28px; font-weight: 700; color: #1F3A8A; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin: 20px 0; }
+.stat { padding: 18px 20px 20px; font-size: 13px; font-weight: 500; color: var(--muted); border-top: 6px solid var(--green); }
+.stat .num { display: block; font-family: var(--font-head); font-size: 36px; font-weight: 800; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 .table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #E3E8F2; }
-th { font-size: 12px; color: #4A5568; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); }
+th { background: var(--green); color: var(--white); font-size: 12.5px; font-weight: 600; border-bottom: 0; white-space: nowrap; }
+tbody tr:hover td { background: var(--paper); }
 
-.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-.badge-pending { background: #FEF3C7; color: #92400E; }
-.badge-approved { background: #DCFCE7; color: #166534; }
-.badge-waitlisted { background: #E0E7FF; color: #3730A3; }
-.badge-completed { background: #E5E7EB; color: #374151; }
-.badge-rejected, .badge-cancelled { background: #FEE2E2; color: #991B1B; }
+.badge { display: inline-block; padding: 2px 10px; border: 1.5px solid currentColor; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.badge-pending { background: #FDE9A8; color: #5C4300; }
+.badge-approved { background: #CBEBD7; color: #14532D; }
+.badge-waitlisted { background: #D6E4FA; color: #1E3A6E; }
+.badge-completed { background: #E3E7E4; color: #33403A; }
+.badge-rejected, .badge-cancelled { background: #F9D3CE; color: #8A1C14; }
 
-.btn-sm { height: 32px; line-height: 32px; padding: 0 12px; font-size: 12px; }
-.btn-sm.btn-outline { line-height: 29px; }
-.btn-green { background: #166534; }
-.btn-red { background: #B91C1C; }
+.btn-sm { height: 32px; line-height: 28px; padding: 0 12px; font-size: 12px; }
+.btn-sm.btn-outline { line-height: 28px; }
+.btn-green { background: var(--ok); border-color: var(--ok); }
+.btn-red { background: var(--danger); border-color: var(--danger); }
+.btn-green:hover { background: #166239; border-color: #166239; color: var(--white); }
+.btn-red:hover { background: #8A1C14; border-color: #8A1C14; color: var(--white); }
 
 /* -------------- Student Slots Page ------------------- */
 .search-card {
@@ -84,7 +144,7 @@ th { font-size: 12px; color: #4A5568; }
 
 .slots-card th,
 .slots-card td {
-    padding: 12px 8px;}
+    padding: 12px 10px;}
 
 .slots-card td {
     vertical-align: middle;}
@@ -92,10 +152,12 @@ th { font-size: 12px; color: #4A5568; }
 .slots-card .btn {
     white-space: nowrap;}
 
-.btn:disabled {
-    background: #9CA3AF;
-    cursor: not-allowed;
-    opacity: 0.7;}
+.btn:disabled,
+.btn:disabled:hover {
+    background: #C5CEC8;
+    border-color: #C5CEC8;
+    color: #4B5B53;
+    cursor: not-allowed;}
 
 /* Booking topic input */
 
@@ -104,19 +166,21 @@ th { font-size: 12px; color: #4A5568; }
 
 .booking-dialog h3 {
     margin: 0;
-    font-size: 18px;}
+    font-size: 20px;
+    font-weight: 800;}
 
 .booking-dialog textarea {
     width: 100%;
     box-sizing: border-box;
-    border: 1px solid #8892A8;
-    border-radius: 8px;
-    padding: 10px;
-    font: 14px Inter, Arial, sans-serif;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--r-control);
+    padding: 10px 12px;
+    font: 14px var(--font-body);
+    color: var(--ink);
     resize: vertical;}
 
 .booking-dialog textarea:focus-visible {
-    outline: 3px solid #93A9F5;
+    outline: 3px solid var(--green);
     outline-offset: 2px;}
 
 .booking-dialog form {
@@ -128,32 +192,37 @@ th { font-size: 12px; color: #4A5568; }
 
 .alert {
     padding: 14px 18px;
-    border-radius: 8px;
+    border-radius: var(--r-control);
     margin-bottom: 16px;
-    font-size: 13px;}
+    font-size: 13px;
+    font-weight: 500;
+    border-left: 6px solid;}
 
 .alert.success {
-    background: #DCFCE7;
-    color: #166534;}
+    background: #DCF2E4;
+    color: #14532D;
+    border-left-color: var(--ok);}
 
 .alert.error {
-    background: #FEE2E2;
-    color: #991B1B;}
+    background: #FBE3E0;
+    color: #8A1C14;
+    border-left-color: var(--danger);}
 
 /* -------------- Lecturer Slots Page ------------------- */
 select {
-    height: 40px;
-    border: 1px solid #8892A8;
-    border-radius: 8px;
+    height: 42px;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--r-control);
     padding: 0 10px;
-    font: 14px Inter, Arial, sans-serif;
-    background: #fff;
+    font: 14px var(--font-body);
+    color: var(--ink);
+    background: var(--white);
     box-sizing: border-box;
     width: 100%;
 }
 
 select:focus-visible {
-    outline: 3px solid #93A9F5;
+    outline: 3px solid var(--green);
     outline-offset: 2px;
 }
 
@@ -176,6 +245,15 @@ select:focus-visible {
 }
 
 /* Responsive layout */
+@media (max-width: 900px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: auto; padding: 16px 14px; }
+    .sidebar .role { margin-bottom: 14px; }
+    .sidebar nav { flex-direction: row; flex-wrap: wrap; }
+    .sidebar nav a { flex: 1 1 150px; }
+    .sidebar .logout { margin-top: 12px; }
+}
+
 @media (max-width: 700px) {
     .search-form {
         grid-template-columns: 1fr;}
@@ -183,8 +261,22 @@ select:focus-visible {
     .search-form .btn {
         width: 100%;}
 
+    .slot-form-top {
+        grid-template-columns: 1fr 1fr;}
+
+    .slot-form-bottom {
+        grid-template-columns: 1fr;}
+
     .main {
         padding: 16px;}
+
+    .page-title {
+        font-size: 24px;}
+}
+
+@media (max-width: 480px) {
+    .slot-form-top {
+        grid-template-columns: 1fr;}
 }
 
 
@@ -196,7 +288,7 @@ select:focus-visible {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(18, 32, 27, 0.7);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -206,12 +298,13 @@ select:focus-visible {
 }
 
 .popup-card {
-    background: #ffffff;
+    background: var(--white);
     width: 100%;
     max-width: 400px;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+    padding: 28px;
+    border: 2px solid var(--ink);
+    border-radius: var(--r-dialog);
+    box-shadow: 6px 6px 0 var(--ink);
     text-align: center;
     box-sizing: border-box;
 }
@@ -219,10 +312,12 @@ select:focus-visible {
 .popup-card h3 {
     margin-top: 0;
     margin-bottom: 12px;
+    font-size: 20px;
+    font-weight: 800;
 }
 
 .popup-card p {
-    color: #555;
+    color: var(--muted);
     margin-bottom: 22px;
 }
 
@@ -230,4 +325,8 @@ select:focus-visible {
     display: flex;
     justify-content: center;
     gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
 }
