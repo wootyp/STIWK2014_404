@@ -58,6 +58,8 @@ input:focus { border-color: var(--green); }
 .login-page::before { content: ""; position: absolute; width: 520px; height: 520px; border-radius: 50%; background: var(--yellow); left: -190px; bottom: -230px; }
 .login-page::after { content: ""; position: absolute; width: 240px; height: 240px; background: var(--green-mid); right: -70px; top: 50px; transform: rotate(45deg); }
 .login-card { position: relative; z-index: 1; width: 380px; max-width: 92vw; border-width: 2px; box-shadow: 8px 8px 0 var(--yellow); }
+.login-title { font-size: 26px; line-height: 1.15; margin: 0 0 8px; }
+.login-sub { margin: 0 0 24px; font-size: 14px; color: var(--muted); }
 
 /* Error dialog */
 .overlay { position: fixed; inset: 0; background: rgba(18, 32, 27, .7); display: flex; align-items: center; justify-content: center; }
@@ -330,3 +332,4 @@ select:focus-visible {
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
 }
+
