@@ -30,6 +30,11 @@ require '../includes/header.php';
 ?>
 
 <div class="card">
+    <h2>Cancellation Policy</h2>
+    <ul>
+        <li>You can cancel a pending or approved consultation at least 24 hours before the scheduled start time.</li>
+        <li>Pending requests that are still unapproved 24 hours before the consultation will be automatically cancelled.</li>
+    </ul>
     <?php if (!$bookings): ?>
         <p>You have no active consultation requests. Go to Available Slots to book one.</p>
     <?php else: ?>
@@ -39,6 +44,7 @@ require '../includes/header.php';
                 <tr>
                     <th scope="col">Lecturer</th>
                     <th scope="col">Date &amp; Time</th>
+                    <th scope="col">Time left to cancel</th>
                     <th scope="col">Topic</th>
                     <th scope="col">Status</th>
                     <th scope="col">Location / Link</th>
@@ -47,11 +53,35 @@ require '../includes/header.php';
             </thead>
             <tbody>
                 <?php foreach ($bookings as $b): ?>
+                <?php
+                $hasCancelableStatus = in_array($b['status'], ['Pending', 'Approved'], true);
+                $secondsUntilCancelDeadline = strtotime($b['slot_date'] . ' ' . $b['start_time']) - time() - (24 * 60 * 60);
+                $canCancel = $hasCancelableStatus && $secondsUntilCancelDeadline >= 0;
+                ?>
                 <tr>
                     <td><?= htmlspecialchars($b['lecturer_name']) ?></td>
                     <td>
                         <?= date('d M Y', strtotime($b['slot_date'])) ?>,
                         <?= substr($b['start_time'], 0, 5) ?>
+                    </td>
+                    <td>
+                        <?php
+                        if ($hasCancelableStatus) {
+                            if ($secondsUntilCancelDeadline >= 0) {
+                                $remainingMinutes = (int)ceil($secondsUntilCancelDeadline / 60);
+                                $days = intdiv($remainingMinutes, 1440);
+                                $hours = intdiv($remainingMinutes % 1440, 60);
+                                $minutes = $remainingMinutes % 60;
+                                echo ($days > 0 ? $days . 'd ' : '')
+                                    . ($hours > 0 ? $hours . 'h ' : '')
+                                    . $minutes . 'm';
+                            } else {
+                                echo 'Deadline passed';
+                            }
+                        } else {
+                            echo '&ndash;';
+                        }
+                        ?>
                     </td>
                     <td><?= htmlspecialchars($b['topic']) ?></td>
                     <td>
@@ -78,7 +108,7 @@ require '../includes/header.php';
                         ?>
                     </td>
                     <td>
-                        <?php if (in_array($b['status'], ['Pending', 'Approved'], true)): ?>
+                        <?php if ($canCancel): ?>
                             <button
                                 type="button"
                                 class="btn btn-sm btn-red cancel-btn"

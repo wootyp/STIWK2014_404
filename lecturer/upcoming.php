@@ -43,6 +43,11 @@ $activePage = 'upcoming';
 require '../includes/header.php';
 ?>
 <div class="card">
+  <h2>Cancellation Policy</h2>
+  <ul>
+    <li>You can cancel an approved consultation at least 2 hours before its scheduled start time.</li>
+    <li>Cancellation is not allowed within 2 hours of the consultation.</li>
+  </ul>
   <?php if (!$consultations): ?>
     <p>No approved consultations yet.</p>
   <?php else: ?>
@@ -52,6 +57,7 @@ require '../includes/header.php';
         <tr>
           <th scope="col">Student</th>
           <th scope="col">Date &amp; Time</th>
+          <th scope="col">Time left to cancel</th>
           <th scope="col">Topic</th>
           <th scope="col">Location</th>
           <th scope="col">Action</th>
@@ -62,6 +68,22 @@ require '../includes/header.php';
         <tr>
           <td><?= htmlspecialchars($c['student_name']) ?></td>
           <td><?= date('d M Y', strtotime($c['slot_date'])) ?>, <?= substr($c['start_time'], 0, 5) ?></td>
+          <td>
+            <?php
+            $remainingSeconds = strtotime($c['slot_date'] . ' ' . $c['start_time']) - time() - (2 * 60 * 60);
+            if ($remainingSeconds >= 0) {
+                $remainingMinutes = (int)ceil($remainingSeconds / 60);
+                $days = intdiv($remainingMinutes, 1440);
+                $hours = intdiv($remainingMinutes % 1440, 60);
+                $minutes = $remainingMinutes % 60;
+                echo ($days > 0 ? $days . 'd ' : '')
+                    . ($hours > 0 ? $hours . 'h ' : '')
+                    . $minutes . 'm';
+            } else {
+                echo 'Deadline passed';
+            }
+            ?>
+          </td>
           <td><?= htmlspecialchars($c['topic']) ?></td>
           <td>
             <?php
