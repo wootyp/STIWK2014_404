@@ -44,7 +44,7 @@ if ($role === 'student') {
 <div class="layout">
   <aside class="sidebar">
     <a class="brand" href="dashboard.php">Student Consultation Booking System</a>
-    <div class="role"><?= htmlspecialchars($_SESSION['name']) ?></div>
+    <div class="role"><?= ucfirst($role) ?></div>
     <nav>
       <?php foreach ($nav as $key => [$label, $link, $icon]): ?>
         <a href="<?= $link ?>" class="<?= $activePage === $key ? 'active' : '' ?>"
