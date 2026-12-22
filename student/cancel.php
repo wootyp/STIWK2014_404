@@ -67,11 +67,11 @@ try {
         throw new Exception('Consultation slot not found.');
     }
 
-    // Do not allow cancellation after the consultation has started
+    // Students must cancel at least 24 hours before the consultation starts.
     $slotDateTime = strtotime($slot['slot_date'] . ' ' . $slot['start_time']);
 
-    if ($slotDateTime <= time()) {
-        throw new Exception('This consultation can no longer be cancelled.');
+    if ($slotDateTime - time() < 24 * 60 * 60) {
+        throw new Exception('Too late to cancel. Students must cancel at least 24 hours before the consultation starts.');
     }
 
     $oldStatus = $booking['status'];
