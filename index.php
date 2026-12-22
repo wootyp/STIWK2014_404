@@ -44,25 +44,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="login-page">
   <main class="card login-card">
-    <h1>Welcome</h1>
-    <form method="post" action="index.php" class="stack">
-      <div class="field">
-        <label for="login">ID or Email</label>
-        <input id="login" name="login" type="text" autocomplete="username"
-               value="<?= htmlspecialchars($_POST['login'] ?? '') ?>">
-      </div>
-      <div class="field">
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password">
-      </div>
-      <label class="show-pw">
-        <input type="checkbox" id="showPassword"
-               onchange="document.getElementById('password').type = this.checked ? 'text' : 'password'">
-        Show password
-      </label>
-      <button class="btn" type="submit">Login</button>
-    </form>
-  </main>
+  <h1 class="login-title">Student Consultation Booking System</h1>
+  <p class="login-sub">Log in to book or manage your consultations.</p>
+  <form method="post" action="index.php" class="stack">
+    <div class="field">
+      <label for="login">ID or Email</label>
+      <input id="login" name="login" type="text" autocomplete="username"
+             value="<?= htmlspecialchars($_POST['login'] ?? '') ?>">
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password">
+    </div>
+    <label class="show-pw">
+      <input type="checkbox" id="showPassword"
+             onchange="document.getElementById('password').type = this.checked ? 'text' : 'password'">
+      Show password
+    </label>
+    <button class="btn" type="submit">Login</button>
+  </form>
+</main>
 
   <?php if ($error): ?>
   <div class="overlay" id="errorBox">
