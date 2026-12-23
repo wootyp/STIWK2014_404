@@ -518,9 +518,8 @@ require '../includes/header.php';?>
                             <button
                                 type="button"
                                 class="btn btn-sm btn-outline"
-                                onclick="openBookingModal(
-                                    <?= (int)$slot['id'] ?>,
-                                    'Join Waitlist'
+                                onclick="showWaitlistConfirmation(
+                                    <?= (int)$slot['id'] ?>
                                 )"
                             >
                                 Join Waitlist
@@ -561,6 +560,31 @@ require '../includes/header.php';?>
             </tbody>
 
         </table>
+
+    </div>
+
+</div>
+
+
+<!-- ======================================
+     WAITLIST CONFIRMATION MODAL
+====================================== -->
+
+<div class="overlay" id="waitlistConfirmModal" style="display:none;">
+
+    <div class="dialog">
+
+        <strong>This slot is full. Join the waiting list?</strong>
+
+        <p>Joining does not guarantee a booking.</p>
+
+        <button type="button" class="btn" onclick="proceedToWaitlist()">
+            Join
+        </button>
+
+        <button type="button" class="btn btn-outline" onclick="closeWaitlistConfirmation()">
+            Cancel
+        </button>
 
     </div>
 
@@ -715,6 +739,27 @@ function openBookingModal(slotId, action) {
             : 'Join Waiting List';
 
     document.getElementById('bookingModal').style.display = 'flex';
+}
+
+function showWaitlistConfirmation(slotId) {
+
+    document.getElementById('selectedSlot').value = slotId;
+    document.getElementById('waitlistConfirmModal').style.display = 'flex';
+}
+
+
+function proceedToWaitlist() {
+
+    const slotId = document.getElementById('selectedSlot').value;
+
+    closeWaitlistConfirmation();
+    openBookingModal(slotId, 'Join Waitlist');
+}
+
+
+function closeWaitlistConfirmation() {
+
+    document.getElementById('waitlistConfirmModal').style.display = 'none';
 }
 
 
