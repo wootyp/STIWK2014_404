@@ -62,7 +62,7 @@ input:focus { border-color: var(--green); }
 .login-sub { margin: 0 0 24px; font-size: 14px; color: var(--muted); }
 
 /* Error dialog */
-.overlay { position: fixed; inset: 0; background: rgba(18, 32, 27, .7); display: flex; align-items: center; justify-content: center; }
+.overlay { position: fixed; inset: 0; z-index: 10; background: rgba(18, 32, 27, .7); display: flex; align-items: center; justify-content: center; }
 .dialog { background: var(--white); border: 2px solid var(--ink); border-radius: var(--r-dialog); box-shadow: 6px 6px 0 var(--ink);
           padding: 28px; width: 320px; max-width: 90vw; display: flex; flex-direction: column; gap: 16px; text-align: center; align-items: stretch; }
 .dialog .icon { margin: 0 auto; width: 44px; height: 44px; box-sizing: border-box; border: 2px solid #8A1C14; border-radius: 50%; background: #F9D3CE; color: #8A1C14; font-weight: 700; font-size: 22px; line-height: 40px; }
