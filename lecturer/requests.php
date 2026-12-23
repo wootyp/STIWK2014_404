@@ -70,7 +70,7 @@ $pageTitle  = 'Consultation Requests';
 $activePage = 'requests';
 require '../includes/header.php';
 ?>
-<form method="get" class="card search-bar">
+<form method="get" class="card search-card search-form">
   <div class="field">
     <label for="student">Student</label>
     <input id="student" name="student" type="text" value="<?= htmlspecialchars($student) ?>">
