@@ -333,3 +333,324 @@ select:focus-visible {
     * { transition: none !important; }
 }
 
+
+/* ==========================================================
+   Lecturer Consultation Schedule Page
+   ========================================================== */
+
+.schedule-page {
+    width: 100%;
+}
+
+.schedule-intro {
+    margin-bottom: 20px;
+}
+
+.schedule-description {
+    margin: -14px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Summary cards */
+
+.schedule-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 22px 0;
+}
+
+.schedule-stat {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 22px;
+    border-top: 5px solid var(--green);
+}
+
+.schedule-stat-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--green);
+    color: var(--white);
+    font-family: var(--font-head);
+    font-size: 17px;
+    font-weight: 800;
+    border-radius: var(--r-control);
+}
+
+.schedule-stat-yellow {
+    background: var(--yellow);
+    color: var(--ink);
+}
+
+.schedule-stat p {
+    margin: 0 0 3px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.schedule-stat h2 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+/* Schedule sections */
+
+.schedule-section {
+    margin-bottom: 22px;
+    padding: 24px;
+}
+
+.schedule-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.schedule-section-header h2 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.schedule-section-header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.schedule-count {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.schedule-count-yellow {
+    background: #FFF3C4;
+    border-color: #E6C85C;
+    color: #5C4300;
+}
+
+/* Schedule table */
+
+.schedule-table {
+    min-width: 850px;
+}
+
+.schedule-table th {
+    padding: 13px 12px;
+}
+
+.schedule-table td {
+    padding: 14px 12px;
+    vertical-align: middle;
+}
+
+.schedule-table td strong {
+    font-weight: 700;
+}
+
+.schedule-date {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.schedule-time {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.schedule-subtext {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.schedule-meeting-link {
+    display: inline-block;
+    margin-top: 4px;
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.schedule-meeting-link:hover {
+    color: var(--green-mid);
+}
+
+/* Cancellation Countdown */
+
+.schedule-countdown {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    min-width: 165px;
+}
+
+.countdown-value {
+    color: var(--green);
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.schedule-deadline {
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.schedule-policy {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.schedule-policy.available {
+    background: #CBEBD7;
+    color: #14532D;
+}
+
+.schedule-policy.closed {
+    background: #F9D3CE;
+    color: #8A1C14;
+}
+
+.schedule-no-action {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Hide Cancel button when deadline passes */
+
+[data-cancel-button][hidden] {
+    display: none;
+}
+
+.schedule-no-action {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Empty state */
+
+.schedule-empty {
+    padding: 38px 20px;
+    text-align: center;
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: var(--r-control);
+}
+
+.schedule-empty-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    background: var(--yellow);
+    color: var(--ink);
+    border-radius: 50%;
+    font-family: var(--font-head);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.schedule-empty h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.schedule-empty p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Cancellation policy note */
+
+.schedule-note {
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    background: #FFF3C4;
+    border-left: 5px solid var(--yellow);
+    border-radius: var(--r-control);
+}
+
+.schedule-note strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--ink);
+    font-size: 13px;
+}
+
+.schedule-note p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Responsive schedule layout */
+
+@media (max-width: 900px) {
+    .schedule-section {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 700px) {
+    .schedule-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .schedule-section-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .schedule-section {
+        padding: 16px;
+    }
+
+    .schedule-description {
+        margin-top: -14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .schedule-stat {
+        padding: 16px;
+    }
+
+    .schedule-stat h2 {
+        font-size: 26px;
+    }
+}
