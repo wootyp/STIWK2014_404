@@ -4,6 +4,7 @@
 require '../includes/auth.php';
 require_login('student');
 require '../includes/db.php';
+require '../includes/booking_history.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: my_consultations.php');
@@ -84,11 +85,22 @@ try {
         WHERE id = ? AND student_id = ?
     ");
     $stmt->execute([$bookingId, $studentId]);
+    if ($stmt->rowCount() !== 1) {
+        throw new Exception('Booking status has already changed.');
+    }
+
+    record_booking_status_change(
+        $pdo,
+        (int) $bookingId,
+        $oldStatus,
+        'Cancelled',
+        (int) $studentId
+    );
 
     // If a confirmed/pending booking is cancelled,
     // promote the first student on the waitlist
     $stmt = $pdo->prepare("
-        SELECT id
+        SELECT id, status
         FROM bookings
         WHERE slot_id = ?
           AND status = 'Waitlisted'
@@ -104,9 +116,20 @@ try {
             UPDATE bookings
             SET status = 'Pending',
                 waitlist_position = NULL
-            WHERE id = ?
+            WHERE id = ? AND status = 'Waitlisted'
         ");
         $stmt->execute([$nextBooking['id']]);
+        if ($stmt->rowCount() !== 1) {
+            throw new Exception('Waitlisted booking could not be promoted.');
+        }
+        record_booking_status_change(
+            $pdo,
+            (int) $nextBooking['id'],
+            $nextBooking['status'],
+            'Pending',
+            (int) $studentId,
+            'Promoted from the waitlist after another booking was cancelled.'
+        );
     }
 
     // Recalculate the remaining waitlist positions
