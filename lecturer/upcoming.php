@@ -2,6 +2,7 @@
 <?php
 require_once '../includes/auth.php';
 require_once '../includes/db.php';
+require_once '../includes/booking_history.php';
 
 date_default_timezone_set('Asia/Kuala_Lumpur');
 
@@ -20,55 +21,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_completed'])) {
 
     $bookingId = (int) $_POST['booking_id'];
 
-    $checkSql = "
-        SELECT b.id, b.status, s.slot_date, s.end_time
-        FROM bookings b
-        JOIN consultation_slots s ON b.slot_id = s.id
-        WHERE b.id = :booking_id
-        AND s.lecturer_id = :lecturer_id
-        AND b.status = 'Approved'
-    ";
+    $pdo->beginTransaction();
+    try {
+        $checkStmt = $pdo->prepare("
+            SELECT b.id, b.status, s.slot_date, s.end_time
+            FROM bookings b
+            JOIN consultation_slots s ON b.slot_id = s.id
+            WHERE b.id = :booking_id
+              AND s.lecturer_id = :lecturer_id
+              AND b.status = 'Approved'
+            FOR UPDATE
+        ");
+        $checkStmt->execute([
+            ':booking_id' => $bookingId,
+            ':lecturer_id' => $lecturerId
+        ]);
+        $booking = $checkStmt->fetch(PDO::FETCH_ASSOC);
 
-    $checkStmt = $pdo->prepare($checkSql);
-    $checkStmt->execute([
-        ':booking_id' => $bookingId,
-        ':lecturer_id' => $lecturerId
-    ]);
+        if ($booking) {
+            $endDateTime = new DateTimeImmutable(
+                $booking['slot_date'] . ' ' . $booking['end_time'],
+                new DateTimeZone('Asia/Kuala_Lumpur')
+            );
 
-    $booking = $checkStmt->fetch(PDO::FETCH_ASSOC);
+            if ($now >= $endDateTime) {
+                $updateStmt = $pdo->prepare("
+                    UPDATE bookings
+                    SET status = 'Completed'
+                    WHERE id = :booking_id AND status = 'Approved'
+                ");
+                $updateStmt->execute([':booking_id' => $bookingId]);
 
-    if ($booking) {
-
-        $endDateTime = new DateTimeImmutable(
-            $booking['slot_date'] . ' ' . $booking['end_time'],
-            new DateTimeZone('Asia/Kuala_Lumpur')
-        );
-
-        if ($now >= $endDateTime) {
-
-            $updateSql = "
-                UPDATE bookings
-                SET status = 'Completed'
-                WHERE id = :booking_id
-                AND status = 'Approved'
-            ";
-
-            $updateStmt = $pdo->prepare($updateSql);
-            $updateStmt->execute([
-                ':booking_id' => $bookingId
-            ]);
-
-            $_SESSION['schedule_message'] = 'Consultation marked as completed successfully.';
-            $_SESSION['schedule_message_type'] = 'success';
-
+                if ($updateStmt->rowCount() === 1) {
+                    record_booking_status_change(
+                        $pdo,
+                        $bookingId,
+                        $booking['status'],
+                        'Completed',
+                        (int) $lecturerId
+                    );
+                }
+                $pdo->commit();
+                $_SESSION['schedule_message'] = 'Consultation marked as completed successfully.';
+                $_SESSION['schedule_message_type'] = 'success';
+            } else {
+                $pdo->commit();
+                $_SESSION['schedule_message'] = 'This consultation has not ended yet.';
+                $_SESSION['schedule_message_type'] = 'error';
+            }
         } else {
-            $_SESSION['schedule_message'] = 'This consultation has not ended yet.';
+            $pdo->commit();
+            $_SESSION['schedule_message'] = 'Unable to update this consultation.';
             $_SESSION['schedule_message_type'] = 'error';
         }
-
-    } else {
-        $_SESSION['schedule_message'] = 'Unable to update this consultation.';
-        $_SESSION['schedule_message_type'] = 'error';
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
     }
 
     header('Location: upcoming.php');
@@ -295,25 +305,38 @@ include '../includes/header.php';
                                 </td>
 
                                 <!-- Action -->
-                                <td>
-                                    <?php if ($canCancel): ?>
-                                        <form method="POST"
-                                              action="cancel.php"
-                                              onsubmit="return confirm('Are you sure you want to cancel this consultation?');">
+                                <td class="booking-action-cell">
+                                    <div class="booking-action-group">
+                                        
+                                        <?php if ($canCancel): ?>
+                                            <form class="booking-action-form" method="POST"
+                                                  action="cancel.php"
+                                                  onsubmit="return confirm('Are you sure you want to cancel this consultation?');">
 
-                                            <input type="hidden"
-                                                   name="booking_id"
-                                                   value="<?= (int) $item['booking_id'] ?>">
+                                                <input type="hidden"
+                                                       name="booking_id"
+                                                       value="<?= (int) $item['booking_id'] ?>">
 
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-red"
-                                                    data-cancel-button>
-                                                Cancel
-                                            </button>
-                                        </form>
-                                    <?php else: ?>
-                                        <span class="schedule-no-action">No action</span>
-                                    <?php endif; ?>
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-red"
+                                                        data-cancel-button>
+                                                    Cancel
+                                                </button>
+                                            </form>
+                                        <?php endif; ?>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline booking-history-trigger"
+                                            title="View Status History"
+                                            aria-label="View Status History"
+                                            data-history-url="booking_history.php?booking_id=<?= (int) $item['booking_id'] ?>&amp;format=json">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                                <path d="M3 3v5h5"/>
+                                                <path d="M12 7v5l4 2"/>
+                                            </svg>
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
 
@@ -407,22 +430,36 @@ include '../includes/header.php';
                                     </span>
                                 </td>
 
-                                <td>
-                                    <form method="POST"
-                                          action="upcoming.php"
-                                          onsubmit="return confirm('Mark this consultation as completed?');">
-
-                                        <input type="hidden"
-                                               name="booking_id"
-                                               value="<?= (int) $item['booking_id'] ?>">
-
-                                        <button type="submit"
-                                                name="mark_completed"
-                                                value="1"
-                                                class="btn btn-sm btn-green">
-                                            Completed
+                                <td class="booking-action-cell">
+                                    <div class="booking-action-group">
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline booking-history-trigger"
+                                            title="View Status History"
+                                            aria-label="View Status History"
+                                            data-history-url="booking_history.php?booking_id=<?= (int) $item['booking_id'] ?>&amp;format=json">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                                <path d="M3 3v5h5"/>
+                                                <path d="M12 7v5l4 2"/>
+                                            </svg>
                                         </button>
-                                    </form>
+                                        <form class="booking-action-form" method="POST"
+                                              action="upcoming.php"
+                                              onsubmit="return confirm('Mark this consultation as completed?');">
+
+                                            <input type="hidden"
+                                                   name="booking_id"
+                                                   value="<?= (int) $item['booking_id'] ?>">
+
+                                            <button type="submit"
+                                                    name="mark_completed"
+                                                    value="1"
+                                                    class="btn btn-sm btn-green">
+                                                Completed
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
 
@@ -444,6 +481,9 @@ include '../includes/header.php';
     </section>
 
 </div>
+
+<?php require '../includes/booking_history_modal.php'; ?>
+<script src="../js/booking_history.js"></script>
 
 <!-- Live Countdown Script -->
 <script>
