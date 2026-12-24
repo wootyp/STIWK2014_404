@@ -3,6 +3,7 @@
 require '../includes/auth.php';
 require_login('lecturer');
 require '../includes/db.php';
+require '../includes/booking_history.php';
 
 $lecturerId = $_SESSION['user_id'];
 $popup = '';
@@ -16,19 +17,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($newStatus === null) {
         $popup = 'Invalid action.';
     } else {
-        // Only Pending requests on THIS lecturer's own slots can be changed
-        $stmt = $pdo->prepare("UPDATE bookings b
-                               JOIN consultation_slots s ON b.slot_id = s.id
-                               SET b.status = ?
-                               WHERE b.id = ? AND s.lecturer_id = ? AND b.status = 'Pending'");
-        $stmt->execute([$newStatus, $bookingId, $lecturerId]);
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare("
+                SELECT b.id, b.status
+                FROM bookings b
+                JOIN consultation_slots s ON b.slot_id = s.id
+                WHERE b.id = ? AND s.lecturer_id = ? AND b.status = 'Pending'
+                FOR UPDATE
+            ");
+            $stmt->execute([$bookingId, $lecturerId]);
+            $booking = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($stmt->rowCount() === 1) {
-            // TODO (when includes/booking_rules.php is ready): if rejected, promote the first waitlisted student
-            header('Location: requests.php');   // reload the page so a refresh does not resubmit the form
-            exit;
+            if ($booking) {
+                $stmt = $pdo->prepare("
+                    UPDATE bookings
+                    SET status = ?
+                    WHERE id = ? AND status = 'Pending'
+                ");
+                $stmt->execute([$newStatus, $bookingId]);
+
+                if ($stmt->rowCount() === 1) {
+                    record_booking_status_change(
+                        $pdo,
+                        $bookingId,
+                        $booking['status'],
+                        $newStatus,
+                        (int) $lecturerId
+                    );
+                    $pdo->commit();
+                    // reload so a refresh does not resubmit the form
+                    header('Location: requests.php');
+                    exit;
+                }
+            }
+
+            $pdo->commit();
+            $popup = 'This request has already been updated.';
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
         }
-        $popup = 'This request has already been updated.';
     }
 }
 
