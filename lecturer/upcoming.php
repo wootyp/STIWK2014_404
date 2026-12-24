@@ -420,7 +420,7 @@ include '../includes/header.php';
                                                 name="mark_completed"
                                                 value="1"
                                                 class="btn btn-sm btn-green">
-                                            Mark Completed
+                                            Completed
                                         </button>
                                     </form>
                                 </td>
