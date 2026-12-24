@@ -107,17 +107,29 @@ require '../includes/header.php';
                         }
                         ?>
                     </td>
-                    <td>
-                        <?php if ($canCancel): ?>
+                    <td class="booking-action-cell">
+                        <div class="booking-action-group">
+                            <?php if ($canCancel): ?>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-red cancel-btn"
+                                    data-booking-id="<?= (int)$b['id'] ?>">
+                                    Cancel
+                                </button>
+                            <?php endif; ?>
                             <button
                                 type="button"
-                                class="btn btn-sm btn-red cancel-btn"
-                                data-booking-id="<?= (int)$b['id'] ?>">
-                                Cancel
+                                class="btn btn-sm btn-outline booking-history-trigger"
+                                title="View Status History"
+                                aria-label="View Status History"
+                                data-history-url="booking_history.php?booking_id=<?= (int) $b['id'] ?>&amp;format=json">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                    <path d="M3 3v5h5"/>
+                                    <path d="M12 7v5l4 2"/>
+                                </svg>
                             </button>
-                        <?php else: ?>
-                            &ndash;
-                        <?php endif; ?>
+                        </div>
                     </td>
                 </tr>
                 <?php endforeach; ?>
@@ -148,6 +160,8 @@ require '../includes/header.php';
         </form>
     </div>
 </div>
+
+<?php require '../includes/booking_history_modal.php'; ?>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -181,5 +195,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+<script src="../js/booking_history.js"></script>
 
 <?php require '../includes/footer.php'; ?>
