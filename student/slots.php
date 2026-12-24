@@ -63,8 +63,7 @@ $sql = "
     JOIN users u
         ON s.lecturer_id = u.id
 
-    WHERE s.slot_date >= CURDATE()
-
+    WHERE 1=1
     AND NOT EXISTS (
                 SELECT 1
                 FROM bookings b
@@ -92,6 +91,28 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 
 $slots = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+
+// ==========================================
+// FILTER SLOTS USING 24-HOUR DEADLINE
+// ==========================================
+
+$currentTime = time();
+
+$slots = array_filter($slots, function ($slot) use ($currentTime) {
+
+    $slotDateTime = strtotime(
+        $slot['slot_date'] . ' ' . $slot['start_time']
+    );
+
+    $deadline = $slotDateTime - (24 * 60 * 60);
+
+    return $currentTime < $deadline;
+
+});
+
+// Re-index array after filtering
+$slots = array_values($slots);
 
 
 // Show no matching records popup after Search
