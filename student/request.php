@@ -6,6 +6,7 @@ require_login('student');
 
 require '../includes/db.php';
 require '../includes/booking_rules.php';
+require '../includes/booking_history.php';
 
 $student_id = (int) $_SESSION['user_id'];
 
@@ -81,6 +82,15 @@ try {
         $waitlistPosition
     ]);
 
+    $bookingId = (int) $pdo->lastInsertId();
+    record_booking_status_change(
+        $pdo,
+        $bookingId,
+        null,
+        $status,
+        $student_id,
+        $status === 'Waitlisted' ? 'Joined the waitlist.' : null
+    );
 
     // 7. Commit transaction.
 

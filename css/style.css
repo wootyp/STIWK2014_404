@@ -118,11 +118,40 @@ tbody tr:hover td { background: var(--paper); }
 .badge-rejected, .badge-cancelled { background: #F9D3CE; color: #8A1C14; }
 
 .btn-sm { height: 32px; line-height: 28px; padding: 0 12px; font-size: 12px; }
+
+/* Booking status history */
+.booking-history-card { max-width: 760px; }
+.booking-history-card h2 { margin: 0 0 4px; font-size: 20px; }
+.booking-history-meta { margin: 0 0 28px; color: var(--muted); font-size: 13px; }
+.booking-timeline { list-style: none; margin: 0 0 28px; padding: 0 0 0 12px; }
+.booking-timeline-item { position: relative; display: flex; gap: 16px; padding: 0 0 24px; }
+.booking-timeline-item:not(:last-child)::before { content: ""; position: absolute; left: 5px; top: 14px; bottom: -1px; width: 2px; background: var(--line); }
+.booking-timeline-marker { z-index: 1; flex: 0 0 12px; width: 12px; height: 12px; margin-top: 5px; border: 2px solid var(--green); border-radius: 50%; background: var(--yellow); box-sizing: border-box; }
+.booking-timeline-content { min-width: 0; }
+.booking-timeline-content p { margin: 7px 0 0; font-size: 13px; }
+.booking-timeline-content .booking-timeline-date { color: var(--muted); font-variant-numeric: tabular-nums; }
+.booking-action-cell { vertical-align: middle; }
+.booking-action-group { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.booking-action-form { margin: 0; }
+.booking-history-trigger { width: 32px; min-width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.booking-history-trigger svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .btn-sm.btn-outline { line-height: 28px; }
 .btn-green { background: var(--ok); border-color: var(--ok); }
 .btn-red { background: var(--danger); border-color: var(--danger); }
 .btn-green:hover { background: #166239; border-color: #166239; color: var(--white); }
 .btn-red:hover { background: #8A1C14; border-color: #8A1C14; color: var(--white); }
+
+.status-history-overlay { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; background: rgba(18, 32, 27, .7); }
+.status-history-overlay[hidden] { display: none; }
+.status-history-open { overflow: hidden; }
+.status-history-dialog { width: 100%; max-width: 640px; max-height: 85vh; overflow: auto; padding: 24px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: var(--r-dialog); background: var(--white); box-shadow: 6px 6px 0 var(--ink); }
+.status-history-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.status-history-header h2 { margin: 0; font-size: 21px; }
+.status-history-close { width: 36px; min-width: 36px; height: 36px; padding: 0; font-size: 22px; line-height: 1; }
+.status-history-content { min-height: 24px; }
+.status-history-timeline { margin-bottom: 0; }
+.status-history-timeline .booking-timeline-content p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.status-history-timeline .booking-timeline-content .booking-timeline-date { white-space: normal; }
 
 /* -------------- Student Slots Page ------------------- */
 .search-card {
@@ -279,6 +308,9 @@ select:focus-visible {
 @media (max-width: 480px) {
     .slot-form-top {
         grid-template-columns: 1fr;}
+
+    .status-history-dialog {
+        padding: 18px;}
 }
 
 
