@@ -2,6 +2,7 @@
 require '../includes/auth.php';
 require_login('lecturer');
 require '../includes/db.php';
+require '../includes/slot_rules.php';
 
 $lecturerId = $_SESSION['user_id'];
 $slotId = $_GET['id'] ?? null;
@@ -30,8 +31,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $location    = trim($_POST['location'] ?? '');
     $meetingLink = trim($_POST['meeting_link'] ?? '');
 
+    // Only check the 24-hour rule when the date or start time is being changed,
+    // so the location or link of an upcoming slot can still be corrected.
+    $timeChanged = $slotDate !== $slot['slot_date']
+        || substr($startTime, 0, 5) !== substr($slot['start_time'], 0, 5);
+
     if ($startTime >= $endTime) {
         $popup = 'End time must be after start time.';
+    } elseif ($timeChanged && ($timeError = slot_time_error($slotDate, $startTime))) {
+        $popup = $timeError;
     } elseif ($consultType === 'Face-to-face' && empty($location)) {
         $popup = 'Please enter a physical location.';
     } elseif ($consultType === 'Online' && empty($meetingLink)) {
