@@ -633,6 +633,44 @@ tbody tr:hover td {
     white-space: nowrap;
 }
 
+.requests-table {
+    min-width: 760px;
+}
+
+.request-action-cell {
+    width: 220px;
+    vertical-align: middle;
+}
+
+.request-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 204px;
+    margin: 0 auto;
+}
+
+.request-actions .btn {
+    width: 100%;
+    min-width: 0;
+    padding-right: 6px;
+    padding-left: 6px;
+    white-space: nowrap;
+}
+
+.request-cancel-btn {
+    grid-column: 1 / -1;
+    background: var(--white);
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.request-cancel-btn:hover {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: var(--white);
+}
+
 .booking-action-form {
     margin: 0;
 }
