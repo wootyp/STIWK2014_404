@@ -81,7 +81,7 @@ require '../includes/header.php';
         <div class="slot-form-top">
             <div class="field">
                 <label for="slot_date">Date</label>
-                <input type="date" id="slot_date" name="slot_date" min="<?= date('Y-m-d', time() + 24 * 60 * 60) ?>" required>
+                <input type="date" id="slot_date" name="slot_date" required>
             </div>
             <div class="field">
                 <label for="start_time">Start time</label>
