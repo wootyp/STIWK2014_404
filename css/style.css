@@ -643,12 +643,17 @@ tbody tr:hover td {
 }
 
 .request-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 6px;
-    row-gap: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
     width: 204px;
     margin: 0 auto;
+}
+
+.request-decision-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
 }
 
 .request-actions .btn {
@@ -660,7 +665,6 @@ tbody tr:hover td {
 }
 
 .request-cancel-btn {
-    grid-column: 1 / -1;
     background: var(--yellow);
     border-color: var(--green);
     color: var(--ink);
