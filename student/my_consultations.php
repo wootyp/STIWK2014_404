@@ -33,7 +33,7 @@ require '../includes/header.php';
     <h2>Cancellation Policy</h2>
     <ul>
         <li>You can cancel a pending or approved consultation at least 24 hours before the scheduled start time.</li>
-        <li>Pending requests that are still unapproved 24 hours before the consultation will be automatically cancelled.</li>
+        <li>Pending or waitlisted requests that are still unresolved 2 hours before the consultation will be automatically cancelled.</li>
     </ul>
     <?php if (!$bookings): ?>
         <p>You have no active consultation requests. Go to Available Slots to book one.</p>
