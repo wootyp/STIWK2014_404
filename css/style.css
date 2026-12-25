@@ -645,7 +645,8 @@ tbody tr:hover td {
 .request-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    column-gap: 6px;
+    row-gap: 12px;
     width: 204px;
     margin: 0 auto;
 }
@@ -660,14 +661,14 @@ tbody tr:hover td {
 
 .request-cancel-btn {
     grid-column: 1 / -1;
-    background: var(--white);
-    border-color: var(--danger);
-    color: var(--danger);
+    background: var(--yellow);
+    border-color: var(--green);
+    color: var(--ink);
 }
 
 .request-cancel-btn:hover {
-    background: var(--danger);
-    border-color: var(--danger);
+    background: var(--green);
+    border-color: var(--green);
     color: var(--white);
 }
 
