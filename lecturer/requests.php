@@ -225,8 +225,10 @@ require '../includes/header.php';
             <form method="post" class="request-actions">
               <input type="hidden" name="booking_id" value="<?= $r['id'] ?>">
               <?php if ($r['status'] === 'Pending'): ?>
-              <button class="btn btn-sm btn-green" type="submit" name="action" value="approve">Approve</button>
-              <button class="btn btn-sm btn-red" type="submit" name="action" value="reject">Reject</button>
+              <div class="request-decision-actions">
+                <button class="btn btn-sm btn-green" type="submit" name="action" value="approve">Approve</button>
+                <button class="btn btn-sm btn-red" type="submit" name="action" value="reject">Reject</button>
+              </div>
               <?php endif; ?>
               <button class="btn btn-sm request-cancel-btn" type="submit" name="action" value="cancel" onclick="return confirm('Cancel this request?');">Cancel request</button>
             </form>
