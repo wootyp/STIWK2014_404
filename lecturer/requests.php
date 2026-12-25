@@ -203,7 +203,7 @@ require '../includes/header.php';
     <p>No consultation requests yet.</p>
   <?php else: ?>
   <div class="table-wrap">
-    <table>
+    <table class="requests-table">
       <thead>
         <tr>
           <th scope="col">Student</th>
@@ -220,15 +220,15 @@ require '../includes/header.php';
           <td><?= date('d M Y', strtotime($r['slot_date'])) ?>, <?= substr($r['start_time'], 0, 5) ?></td>
           <td><?= htmlspecialchars($r['topic']) ?></td>
           <td><span class="badge badge-<?= strtolower($r['status']) ?>"><?= $r['status'] ?></span></td>
-          <td>
+          <td class="request-action-cell">
             <?php if (in_array($r['status'], ['Pending', 'Waitlisted'], true)): ?>
-            <form method="post" style="display:inline">
+            <form method="post" class="request-actions">
               <input type="hidden" name="booking_id" value="<?= $r['id'] ?>">
               <?php if ($r['status'] === 'Pending'): ?>
               <button class="btn btn-sm btn-green" type="submit" name="action" value="approve">Approve</button>
               <button class="btn btn-sm btn-red" type="submit" name="action" value="reject">Reject</button>
               <?php endif; ?>
-              <button class="btn btn-sm btn-red" type="submit" name="action" value="cancel" onclick="return confirm('Cancel this request?');">Cancel request</button>
+              <button class="btn btn-sm request-cancel-btn" type="submit" name="action" value="cancel" onclick="return confirm('Cancel this request?');">Cancel request</button>
             </form>
             <?php else: ?>
               &ndash;
