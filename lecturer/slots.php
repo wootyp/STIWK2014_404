@@ -3,6 +3,7 @@ require '../includes/auth.php';
 require_login('lecturer');
 require '../includes/db.php';
 require '../includes/auto_cancel.php';
+require '../includes/slot_rules.php';
 
 run_auto_cancel($pdo);
 
@@ -22,6 +23,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_slot'])) {
         $popup = 'Please fill in the date, start time, and end time.';
     } elseif ($startTime >= $endTime) {
         $popup = 'End time must be after start time.';
+    } elseif ($timeError = slot_time_error($slotDate, $startTime)) {
+        $popup = $timeError;
     } elseif ($consultType === 'Face-to-face' && empty($location)) {
         $popup = 'Please enter a physical location for Face-to-face consultations.';
     } elseif ($consultType === 'Online' && empty($meetingLink)) {
@@ -78,7 +81,7 @@ require '../includes/header.php';
         <div class="slot-form-top">
             <div class="field">
                 <label for="slot_date">Date</label>
-                <input type="date" id="slot_date" name="slot_date" required>
+                <input type="date" id="slot_date" name="slot_date" min="<?= date('Y-m-d', time() + 24 * 60 * 60) ?>" required>
             </div>
             <div class="field">
                 <label for="start_time">Start time</label>
