@@ -31,46 +31,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $location    = trim($_POST['location'] ?? '');
     $meetingLink = trim($_POST['meeting_link'] ?? '');
 
-    // Only check the 24-hour rule when the date or start time is being changed,
-    // so the location or link of an upcoming slot can still be corrected.
-    $timeChanged = $slotDate !== $slot['slot_date']
-        || substr($startTime, 0, 5) !== substr($slot['start_time'], 0, 5);
-
     if ($startTime >= $endTime) {
         $popup = 'End time must be after start time.';
-    } elseif ($timeChanged && ($timeError = slot_time_error($slotDate, $startTime))) {
+    } elseif ($timeError = slot_time_error($slotDate, $startTime)) {
         $popup = $timeError;
     } elseif ($consultType === 'Face-to-face' && empty($location)) {
         $popup = 'Please enter a physical location.';
     } elseif ($consultType === 'Online' && empty($meetingLink)) {
         $popup = 'Please enter a meeting link.';
     } else {
-        // Overlap check excluding the current slot being edited
-        $checkStmt = $pdo->prepare("
-            SELECT COUNT(*) FROM consultation_slots 
-            WHERE lecturer_id = ? 
-              AND slot_date = ? 
-              AND id != ?
-              AND start_time < ? 
-              AND end_time > ?
-        ");
-        $checkStmt->execute([$lecturerId, $slotDate, $slotId, $endTime, $startTime]);
+        $pdo->beginTransaction();
+        try {
+            lockLecturerForSlotChange($pdo, (int) $lecturerId);
 
-        if ($checkStmt->fetchColumn() > 0) {
-            $popup = 'Overlapping slot exists.';
-        } else {
-            $locVal  = ($consultType === 'Face-to-face') ? $location : null;
-            $linkVal = ($consultType === 'Online') ? $meetingLink : null;
-
-            $updateStmt = $pdo->prepare("
-                UPDATE consultation_slots 
-                SET slot_date = ?, start_time = ?, end_time = ?, consult_type = ?, location = ?, meeting_link = ?
+            $lockStmt = $pdo->prepare("
+                SELECT id
+                FROM consultation_slots
                 WHERE id = ? AND lecturer_id = ?
+                FOR UPDATE
             ");
-            $updateStmt->execute([$slotDate, $startTime, $endTime, $consultType, $locVal, $linkVal, $slotId, $lecturerId]);
+            $lockStmt->execute([$slotId, $lecturerId]);
+            if (!$lockStmt->fetchColumn()) {
+                $pdo->rollBack();
+                $popup = 'This slot no longer exists.';
+            } else {
+                $checkStmt = $pdo->prepare("
+                    SELECT COUNT(*) FROM consultation_slots
+                    WHERE lecturer_id = ?
+                      AND slot_date = ?
+                      AND id != ?
+                      AND start_time < ?
+                      AND end_time > ?
+                ");
+                $checkStmt->execute([$lecturerId, $slotDate, $slotId, $endTime, $startTime]);
 
-            header('Location: slots.php?updated=1');
-            exit;
+                if ($checkStmt->fetchColumn() > 0) {
+                    $pdo->rollBack();
+                    $popup = 'Overlapping slot exists.';
+                } else {
+                    $locVal  = ($consultType === 'Face-to-face') ? $location : null;
+                    $linkVal = ($consultType === 'Online') ? $meetingLink : null;
+
+                    $updateStmt = $pdo->prepare("
+                        UPDATE consultation_slots
+                        SET slot_date = ?, start_time = ?, end_time = ?, consult_type = ?, location = ?, meeting_link = ?
+                        WHERE id = ? AND lecturer_id = ?
+                    ");
+                    $updateStmt->execute([$slotDate, $startTime, $endTime, $consultType, $locVal, $linkVal, $slotId, $lecturerId]);
+                    $pdo->commit();
+
+                    header('Location: slots.php?updated=1');
+                    exit;
+                }
+            }
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
         }
     }
 }
