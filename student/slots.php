@@ -94,7 +94,7 @@ $slots = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 
 // ==========================================
-// FILTER SLOTS USING 24-HOUR DEADLINE
+// FILTER SLOTS USING 2-HOUR DEADLINE
 // ==========================================
 
 $currentTime = time();
@@ -105,7 +105,7 @@ $slots = array_filter($slots, function ($slot) use ($currentTime) {
         $slot['slot_date'] . ' ' . $slot['start_time']
     );
 
-    $deadline = $slotDateTime - (24 * 60 * 60);
+    $deadline = $slotDateTime - (2 * 60 * 60);
 
     return $currentTime < $deadline;
 

@@ -3,11 +3,15 @@ require '../includes/auth.php';
 require_login('lecturer');
 require '../includes/db.php';
 require '../includes/auto_cancel.php';
+require '../includes/slot_rules.php';
 
 run_auto_cancel($pdo);
 
-$lecturerId = $_SESSION['user_id'];
+$lecturerId = (int) $_SESSION['user_id'];
 $popup = '';
+if (isset($_GET['delete_blocked'])) {
+    $popup = 'A slot with booking history cannot be deleted.';
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_slot'])) {
     $slotDate    = $_POST['slot_date'] ?? '';
@@ -22,45 +26,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_slot'])) {
         $popup = 'Please fill in the date, start time, and end time.';
     } elseif ($startTime >= $endTime) {
         $popup = 'End time must be after start time.';
+    } elseif ($timeError = slot_time_error($slotDate, $startTime)) {
+        $popup = $timeError;
     } elseif ($consultType === 'Face-to-face' && empty($location)) {
         $popup = 'Please enter a physical location for Face-to-face consultations.';
     } elseif ($consultType === 'Online' && empty($meetingLink)) {
         $popup = 'Please enter a valid meeting link for Online consultations.';
     } else {
-        // Overlap Check: Check if any existing slot for this lecturer on the same date overlaps
-        $checkStmt = $pdo->prepare("
-            SELECT COUNT(*) FROM consultation_slots 
-            WHERE lecturer_id = ? 
-              AND slot_date = ? 
-              AND start_time < ? 
-              AND end_time > ?
-        ");
-        $checkStmt->execute([$lecturerId, $slotDate, $endTime, $startTime]);
+        $pdo->beginTransaction();
+        try {
+            lockLecturerForSlotChange($pdo, $lecturerId);
 
-        if ($checkStmt->fetchColumn() > 0) {
-            $popup = 'Overlapping slot exists.';
-        } else {
-            // Insert new slot
-            $locVal  = ($consultType === 'Face-to-face') ? $location : null;
-            $linkVal = ($consultType === 'Online') ? $meetingLink : null;
-
-            $insertStmt = $pdo->prepare("
-                INSERT INTO consultation_slots (lecturer_id, slot_date, start_time, end_time, consult_type, location, meeting_link)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+            $checkStmt = $pdo->prepare("
+                SELECT COUNT(*) FROM consultation_slots
+                WHERE lecturer_id = ?
+                  AND slot_date = ?
+                  AND start_time < ?
+                  AND end_time > ?
             ");
-            $insertStmt->execute([$lecturerId, $slotDate, $startTime, $endTime, $consultType, $locVal, $linkVal]);
-            
-            // Redirect to prevent form resubmission on refresh
-            header('Location: slots.php?created=1');
-            exit;
+            $checkStmt->execute([$lecturerId, $slotDate, $endTime, $startTime]);
+
+            if ($checkStmt->fetchColumn() > 0) {
+                $pdo->rollBack();
+                $popup = 'Overlapping slot exists.';
+            } else {
+                $locVal  = ($consultType === 'Face-to-face') ? $location : null;
+                $linkVal = ($consultType === 'Online') ? $meetingLink : null;
+
+                $insertStmt = $pdo->prepare("
+                    INSERT INTO consultation_slots (lecturer_id, slot_date, start_time, end_time, consult_type, location, meeting_link)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                ");
+                $insertStmt->execute([$lecturerId, $slotDate, $startTime, $endTime, $consultType, $locVal, $linkVal]);
+                $pdo->commit();
+
+                header('Location: slots.php?created=1');
+                exit;
+            }
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
         }
     }
 }
 
 // Fetch all slots created by this lecturer
 $stmt = $pdo->prepare("
-    SELECT * FROM consultation_slots 
-    WHERE lecturer_id = ? 
+    SELECT cs.*,
+           EXISTS (SELECT 1 FROM bookings b WHERE b.slot_id = cs.id) AS has_bookings
+    FROM consultation_slots cs
+    WHERE cs.lecturer_id = ?
     ORDER BY slot_date ASC, start_time ASC
 ");
 $stmt->execute([$lecturerId]);
@@ -147,8 +164,10 @@ require '../includes/header.php';
                             </td>
                             <td>
                                 <a class="btn btn-sm btn-outline" href="slot_form.php?id=<?= $slot['id'] ?>">Edit</a>
-                                <a class="btn btn-sm btn-red" href="slot_delete.php?id=<?= $slot['id'] ?>" 
-                                   onclick="return confirm('Are you sure you want to delete this slot?');">Delete</a>
+                                <?php if (!$slot['has_bookings']): ?>
+                                    <a class="btn btn-sm btn-red" href="slot_delete.php?id=<?= $slot['id'] ?>"
+                                       onclick="return confirm('Are you sure you want to delete this slot?');">Delete</a>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

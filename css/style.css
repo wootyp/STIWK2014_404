@@ -633,6 +633,49 @@ tbody tr:hover td {
     white-space: nowrap;
 }
 
+.requests-table {
+    min-width: 760px;
+}
+
+.request-action-cell {
+    width: 220px;
+    vertical-align: middle;
+}
+
+.request-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 204px;
+    margin: 0 auto;
+}
+
+.request-decision-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.request-actions .btn {
+    width: 100%;
+    min-width: 0;
+    padding-right: 6px;
+    padding-left: 6px;
+    white-space: nowrap;
+}
+
+.request-cancel-btn {
+    background: var(--yellow);
+    border-color: var(--green);
+    color: var(--ink);
+}
+
+.request-cancel-btn:hover {
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--white);
+}
+
 .booking-action-form {
     margin: 0;
 }
@@ -1419,5 +1462,101 @@ tbody tr:hover td {
 @media (prefers-reduced-motion: reduce) {
     * {
         transition: none !important;
+    }
+}
+
+/* Remove All Rejected Button */
+
+.remove-rejected-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.remove-rejected-container form {
+    margin: 0;
+}
+
+
+/* =========================================================
+   Student - My Consultation Requests
+   Matches Lecturer - Upcoming Consultations
+   ========================================================= */
+
+/* Section heading and consultation count */
+.consultation-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    gap: 12px;
+}
+
+.consultation-heading h2 {
+    margin: 0;
+}
+
+.consultation-heading span {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* Cancellation policy */
+.card ul {
+    padding-left: 22px;
+    margin-bottom: 0;
+}
+
+.card li {
+    margin-bottom: 8px;
+}
+
+.card li:last-child {
+    margin-bottom: 0;
+}
+
+/* Booking action buttons */
+.booking-history-trigger {
+    white-space: nowrap;
+}
+
+.cancel-btn {
+    white-space: nowrap;
+}
+
+/* Action column */
+.booking-action-cell {
+    white-space: nowrap;
+}
+
+.booking-action-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Popup actions */
+.popup-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+    .consultation-heading {
+        align-items: flex-start;
+    }
+
+    .consultation-heading h2 {
+        font-size: 18px;
+    }
+
+    .consultation-heading span {
+        font-size: 12px;
     }
 }

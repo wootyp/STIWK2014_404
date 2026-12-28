@@ -64,19 +64,19 @@ function checkBookingRules(
 
     
     // 1. Check whether the consultation slot is within
-    // the 24-hour booking and waitlist restriction.
+    // the 2-hour booking and waitlist restriction.
 
     $slotDateTime = strtotime(
         $slot['slot_date'] . ' ' . $slot['start_time']
     );
 
-    $deadline = $slotDateTime - (24 * 60 * 60);
+    $deadline = $slotDateTime - (2 * 60 * 60);
 
     if (time() >= $deadline) {
         throw new Exception(
             "This consultation slot is no longer available. " .
             "Booking and waitlist registration must be completed " .
-            "at least 24 hours before the consultation."
+            "at least 2 hours before the consultation."
         );
     }
 

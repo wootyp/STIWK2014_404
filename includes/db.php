@@ -14,5 +14,9 @@ try {
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
+    if (PHP_SAPI === 'cli') {
+        fwrite(STDERR, "Database connection failed. Is MySQL running and scbs_db imported?\n");
+        exit(1);
+    }
     die('Database connection failed. Is MySQL running and scbs_db imported?');
 }
